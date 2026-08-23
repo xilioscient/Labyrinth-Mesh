@@ -320,3 +320,6 @@ Verified fragment ──── AF_XDP path ──→ UMEM (zero-copy, src/v2/afx
 Linux ≥ 5.7 required for eBPF LSM. AF_XDP works on Linux ≥ 5.1 with XDP driver support. TPM 2.0 requires `/dev/tpm0` or `/dev/tpmrm0`.
 
 # not audited, use at your own risk
+
+Contact: phildepyan@gmail.com
+
