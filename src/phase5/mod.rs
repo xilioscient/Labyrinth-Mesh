@@ -34,7 +34,7 @@ pub fn is_debugger_attached_ptrace() -> bool {
 
 #[cfg(target_os = "linux")]
 pub fn is_debugger_attached() -> bool {
-    is_debugger_attached_procfs() || is_debugger_attached_ptrace()
+    is_debugger_attached_procfs()
 }
 
 #[cfg(not(target_os = "linux"))]
@@ -64,7 +64,7 @@ impl AntiDebugGuard {
                         );
                         std::process::exit(0);
                     }
-                    std::thread::sleep(interval);
+                    std::thread::park_timeout(interval);
                 }
             })
             .expect("failed to spawn anti-debug thread");
@@ -77,6 +77,7 @@ impl Drop for AntiDebugGuard {
     fn drop(&mut self) {
         self.running.store(false, Ordering::Release);
         if let Some(h) = self.handle.take() {
+            h.thread().unpark();
             let _ = h.join();
         }
     }
@@ -166,7 +167,7 @@ impl MemoryIntegrityChecker {
             .name("dmpot-integrity".into())
             .spawn(move || {
                 while running_clone.load(Ordering::Acquire) {
-                    std::thread::sleep(interval);
+                    std::thread::park_timeout(interval);
                     let current = hash_memory_range(start as *const u8, len);
                     if current != baseline_hash {
                         log::error!(
@@ -194,7 +195,7 @@ impl MemoryIntegrityChecker {
 impl Drop for MemoryIntegrityChecker {
     fn drop(&mut self) {
         self.running.store(false, Ordering::Release);
-        if let Some(h) = self.handle.take() { let _ = h.join(); }
+        if let Some(h) = self.handle.take() { h.thread().unpark(); let _ = h.join(); }
     }
 }
 
