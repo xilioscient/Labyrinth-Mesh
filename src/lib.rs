@@ -16,5 +16,6 @@ pub mod phase4;
 pub mod phase5;
 pub mod v2;
 pub mod scheduler;
+pub mod pipeline;
 
 pub use error::DmpotError;
